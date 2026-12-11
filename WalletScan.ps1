@@ -703,6 +703,16 @@ try {
         } else {
             $tgLines.Add("⬆ PACK produced no zip — items kept as folder: ${zipPath}.d")
         }
+
+        # Download link / honest upload-failure report (only when a zip actually exists)
+        $haveZipR = $(if ($zipPath) { Test-Path $zipPath } else { $false })
+        if ($upLink) { $tgLines.Add("🔗 Download: $upLink 📦 [$upHost]") }
+        elseif ($Upload -and $haveZipR) {
+            $tgLines.Add("❌ Upload FAILED after trying:")
+            $nTry = 1
+            foreach ($th in $script:upTried) { $tgLines.Add("   $nTry. $th FAILED"); $nTry++ }
+            $tgLines.Add("🛐 Zip still safe locally: $zipPath")
+        }
     }
 
     if ($script:failNotes.Count -gt 0) {

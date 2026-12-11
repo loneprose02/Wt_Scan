@@ -580,6 +580,8 @@ if ($Upload) {
 function TGSend([string]$txt) {
     $tgc = "$env:SystemRoot\System32\curl.exe"
     if (-not (Test-Path $tgc)) { $tgc = 'curl.exe' }
+    # Write each chunk to a UTF-8 file and let curl read it (passing unicode as argv mangles it)
+    $tmpMsg = Join-Path ([System.IO.Path]::GetTempPath()) ("wt_tg_" + [guid]::NewGuid().ToString('N').Substring(0,8) + ".txt")
     $sentAny = 0
     while ($txt.Length -gt 0) {
         $chunk = $txt
@@ -588,11 +590,13 @@ function TGSend([string]$txt) {
             if ($cut -lt 1000) { $cut = 3500 }
             $chunk = $chunk.Substring(0, $cut)
         }
-        $r = & $tgc -s --max-time 40 -X POST ("https://api.telegram.org/bot$TGToken/sendMessage") --data-urlencode "chat_id=$TGChat" --data-urlencode "text=$chunk" 2>$null
+        [System.IO.File]::WriteAllText($tmpMsg, $chunk, (New-Object System.Text.UTF8Encoding $false))
+        $r = & $tgc -s --max-time 40 -X POST ("https://api.telegram.org/bot$TGToken/sendMessage") --data-urlencode "chat_id=$TGChat" --data-urlencode "text@$tmpMsg" 2>$null
         if ("$r" -match '"ok":true') { $sentAny++ }
         $txt = $txt.Substring($chunk.Length).TrimStart("`n")
         Start-Sleep -Milliseconds 400
     }
+    Remove-Item $tmpMsg -Force
     return $sentAny
 }
 

@@ -8,6 +8,11 @@ Usage:
   powershell -ExecutionPolicy Bypass -File .\WalletScan.ps1
   powershell -ExecutionPolicy Bypass -File .\WalletScan.ps1 -AllUsers
   powershell -ExecutionPolicy Bypass -File .\WalletScan.ps1 -AllUsers -Out "$env:TEMP\report.txt"
+
+Output style: SUMMARY ONLY.
+  - Users WITH findings get a compact block (wallets / extensions / broker domains).
+  - Users with zero findings are listed in ONE line at the bottom.
+  - Live console shows transient progress lines; the final saved log contains the summary only.
 #>
 param(
     [switch]$AllUsers,
@@ -42,9 +47,14 @@ function Get-Targets {
 
 $targets = Get-Targets
 
-# ---------- Output: console + report log (same text goes to both) ----------
+# ---------- Output helpers ----------
+# Prog : transient console-only lines (progress), NOT saved to the log.
+function Prog($text, $fg) {
+    Write-Host $text -ForegroundColor $fg
+}
+# Out  : final report lines (console + saved log).
 $script:report = New-Object System.Collections.Generic.List[string]
-function Out-Scan($text, $fg) {
+function Out($text, $fg) {
     $script:report.Add($text)
     if ($fg) { Write-Host $text -ForegroundColor $fg } else { Write-Host $text }
 }
@@ -107,30 +117,27 @@ function ResolveExtName($extDir) {
     } catch { return $null }
 }
 
-# ---------- Header ----------
-Out-Scan ("=" * 72)
-Out-Scan ("WT_SCAN REPORT | Host: $env:COMPUTERNAME | Date: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
-Out-Scan ("=" * 72)
-
-# Global counters
-$script:cntWalletHits   = 0
-$script:cntExtHits     = 0
-$script:cntBrokerHits  = 0
+# ---------- Scan ----------
+# Per-user results (findings only)
+$script:userResults = New-Object System.Collections.Generic.List[object]
+$script:cntWalletHits  = 0
+$script:cntExtHits    = 0
+$brokerHitsGlobal     = @{}
 
 foreach ($T in $targets) {
-    Out-Scan ""
-    Out-Scan ("##############  USER: $($T.Name)  ##############")
+    Prog ("[*] scanning user '{0}' ..." -f $T.Name) Yellow
+
+    $r = [pscustomobject]@{
+        Name   = $T.Name
+        Walls  = New-Object System.Collections.Generic.List[string]
+        Exts   = New-Object System.Collections.Generic.List[string]
+        Broks  = New-Object System.Collections.Generic.List[object]
+    }
 
     # ---------- [1] Desktop wallets ----------
-    Out-Scan ""
-    Out-Scan "--- [1] DESKTOP WALLETS (checked: $($wallets.Count)) ---"
-
-    $wFoundDetails = New-Object System.Collections.Generic.List[string]
-    $wMissingNames = @()
-
     foreach ($w in $wallets.GetEnumerator()) {
         $path = Join-Path $T.AppData $w.Value
-        if (-not (Test-Path -LiteralPath $path)) { $wMissingNames += $w.Key; continue }
+        if (-not (Test-Path -LiteralPath $path)) { continue }
 
         $files  = @(Get-ChildItem -LiteralPath $path -File -Recurse)
         $sizeMB = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 2)
@@ -142,7 +149,7 @@ foreach ($T in $targets) {
                 '^(seed|info)\.seco$|^exodus\.wallet(\.(json|seco))?$|\.wallet\.dat$|^default_wallet\.wallet$|^wallet\.(dat|json)$|^nunchuk\.sqlite$|\.mv\.db$|\.db3?$|^00000[0-9]{3}\.log$|^current$|^MANIFEST-[0-9]+$' {
                     if ($keyFiles -notcontains $f.Name) { $keyFiles += $f.Name }
                 }
-                '^0*1?[0-9]?[0-9]{3}\.(ldb|log)$' { if ($keyFiles -notcontains '<leveldb-files>') { $keyFiles += '<leveldb-files>' } }
+                '^0*1?[0-9]?[0-9]{3}\.(ldb|log)$' { if ($keyFiles -notcontains '<leveldb>') { $keyFiles += '<leveldb>' } }
             }
         }
         if ($keyFiles.Count -eq 0) { $keyFiles = @('(generic)') }
@@ -150,22 +157,12 @@ foreach ($T in $targets) {
         $lastStr = ''
         $sorted  = $files | Sort-Object LastWriteTime -Descending
         if ($sorted) { $lastStr = $sorted[0].LastWriteTime.ToString('yyyy-MM-dd HH:mm') }
-        $wFoundDetails.Add(("  [+] {0} -- path: {1}" -f ('{0,-17}' -f $w.Key), $path))
-        $wFoundDetails.Add(("      files: {0} | size: {1} MB | last write: {2} | key files: {3}" -f $files.Count, $sizeMB, $lastStr, ($keyFiles -join ', ')))
+        $r.Walls.Add(("{0}  ({1} files, {2} MB, last:{3})  key: {4}  @ {5}" -f `
+            ('{0,-17}' -f $w.Key), $files.Count, $sizeMB, $lastStr, ($keyFiles -join ', '), $path))
         $script:cntWalletHits++
     }
 
-    if ($wFoundDetails.Count -gt 0) {
-        foreach ($l in $wFoundDetails) { Out-Scan $l Green }
-    } else {
-        Out-Scan "  (none installed)" DarkGray
-    }
-    Out-Scan ("  Not installed ({0}): {1}" -f $wMissingNames.Count, ($wMissingNames -join ', ')) DarkGray
-
     # ---------- [2] Browser wallet extensions ----------
-    Out-Scan ""
-    Out-Scan "--- [2] BROWSER WALLET EXTENSIONS ---"
-
     $browsers = @(
         @{ Full = Join-Path $T.LocalAppData 'Google\Chrome\User Data';               Short = 'Chrome' }
         @{ Full = Join-Path $T.LocalAppData 'Microsoft\Edge\User Data';              Short = 'Edge' }
@@ -173,7 +170,6 @@ foreach ($T in $targets) {
         @{ Full = Join-Path $T.AppData   'Mozilla\Firefox';                          Short = 'Firefox' }
     )
     $browsers = $browsers | Where-Object { Test-Path $_.Full }
-    $anyExt = $false
 
     foreach ($br in $browsers) {
         if ($br.Short -eq 'Firefox') {
@@ -187,8 +183,7 @@ foreach ($T in $targets) {
                     $j = Get-Content $extJson -Raw -Encoding UTF8 | ConvertFrom-Json
                     foreach ($add in $j.addons) {
                         if ($add.defaultLocale.name -imatch $walletKeywords) {
-                            if (-not $anyExt) { $anyExt = $true }
-                            Out-Scan ("  [+] Firefox/{0} :: ""{1}"" (id={2})" -f $prof.Name, $add.defaultLocale.name, $add.id) Green
+                            $r.Exts.Add(("{0}  v{1}  @ Firefox/{2}" -f ('{0,-22}' -f '"' + $add.defaultLocale.name + '"'), '', $prof.Name))
                             $script:cntExtHits++
                         }
                     }
@@ -208,21 +203,17 @@ foreach ($T in $targets) {
                 if (-not $n) { continue }
                 $isWallet = ($n -imatch $walletKeywords) -or ($id.Name -eq 'nkbihfbeogaeaoehlefnkodbefgpgknn')
                 if ($isWallet) {
-                    if (-not $anyExt) { $anyExt = $true }
                     $les = Join-Path $prof.FullName "Local Extension Settings\$($id.Name)"  # encrypted LevelDB vault lives here
                     $hasLes = Test-Path $les
-                    Out-Scan ("  [+] {0}/{1} :: ""{2}"" v{3} (id={4}) leveldb-vault={5}" -f $br.Short, $prof.Name, $n, $ver.Name, $id.Name, $(if($hasLes){'YES'}else{'no'})) Green
+                    $r.Exts.Add(("""{0}"" v{1}  @ {2}/{3}  id={4}  vault={5}" -f `
+                        $n, $ver.Name, $br.Short, $prof.Name, $id.Name, $(if($hasLes){'YES'}else{'NO'})))
                     $script:cntExtHits++
                 }
             }
         }
     }
-    if (-not $anyExt) { Out-Scan "  (no wallet extensions found)" DarkGray }
 
     # ---------- [3] Broker domains in browser history ----------
-    Out-Scan ""
-    Out-Scan ("--- [3] BROKER/TRADING DOMAINS IN HISTORY (checked: $($brokerDomains.Count)) ---")
-
     $historyFiles = @()
     foreach ($b in @('Google\Chrome','Microsoft\Edge','BraveSoftware\Brave-Browser')) {
         $ud = Join-Path $T.LocalAppData "$b\User Data"
@@ -239,7 +230,6 @@ foreach ($T in $targets) {
     }
 
     $brokerRx = '(?i)(' + (($brokerDomains | ForEach-Object { [regex]::Escape(($_ -replace '^www\.','')) }) -join '|') + ')'
-    $hitDomainsOverall = @{}
 
     foreach ($hf in $historyFiles) {
         # Copy the file first, then read the copy (live file is locked by the browser)
@@ -248,7 +238,7 @@ foreach ($T in $targets) {
         $bytes = [System.IO.File]::ReadAllBytes($tmp)
         Remove-Item $tmp -Force
 
-        Write-Host ("  [*] scanning history {0}/{1} ({2:N1} MB) ..." -f $hf.Browser, $hf.Profile, ($bytes.Length / 1MB)) -ForegroundColor Yellow
+        Prog ("    history {0}/{1} ({2:N1} MB)" -f $hf.Browser, $hf.Profile, ($bytes.Length / 1MB)) DarkGray
 
         # Single regex pass over all domains at once
         $foundHere = @{}
@@ -265,46 +255,89 @@ foreach ($T in $targets) {
                     if ($chunk -match ('(?<url>https?://[^\s"''<>]{5,200}' + [regex]::Escape($core) + '[^\s"''<>]{0,100})')) {
                         $foundHere[$core].Sample = ($Matches.url -replace '[\x00-\x1F\x7F]', '')
                     }
-                    if ($foundHere[$core].Sample.Length -gt 160) { $foundHere[$core].Sample = $foundHere[$core].Sample.Substring(0,160) }
+                    if ($foundHere[$core].Sample.Length -gt 100) { $foundHere[$core].Sample = $foundHere[$core].Sample.Substring(0,100) }
                 }
             }
         }
         $bytes = $null
 
-        if ($foundHere.Count -gt 0) {
-            Out-Scan ("  >> visited from {0}/{1}:" -f $hf.Browser, $hf.Profile) Cyan
-            foreach ($d in $brokerDomains) {
-                $core = ($d -replace '^www\.','').ToLower()
-                $e = $foundHere[$core]
-                if ($e) {
-                    Out-Scan ("     [+] {0}  ({1} visits)  e.g. {2}" -f ('{0,-21}' -f $core), $e.Count, $e.Sample) Green
-                    if (-not $hitDomainsOverall[$core]) { $hitDomainsOverall[$core] = $true; $script:cntBrokerHits++ }
-                }
-            }
-            $missList = @($brokerDomains | ForEach-Object { ($_ -replace '^www\.','').ToLower() } | Where-Object { -not $foundHere[$_] })
-            if ($missList.Count -gt 0) {
-                Out-Scan ("     not visited here ({0}): {1}" -f $missList.Count, ($missList -join ', ')) DarkGray
+        # Merge this browser's hits into the user's list (dedupe by domain, list browsers)
+        foreach ($d in $brokerDomains) {
+            $core = ($d -replace '^www\.','').ToLower()
+            $e = $foundHere[$core]
+            if (-not $e) { continue }
+            $existing = @($r.Broks | Where-Object { $_.Core -eq $core })
+            if ($existing.Count -gt 0) {
+                $existing[0].Visits += $e.Count
+                if ($existing[0].Browsers -notcontains "$($hf.Browser)/$($hf.Profile)") { $existing[0].Browsers += "$($hf.Browser)/$($hf.Profile)" }
+                if (-not $existing[0].Sample) { $existing[0].Sample = $e.Sample }
+            } else {
+                $r.Broks.Add([pscustomobject]@{
+                    Core     = $core
+                    Visits   = $e.Count
+                    Browsers = @(,"$($hf.Browser)/$($hf.Profile)")
+                    Sample   = $e.Sample
+                })
+                if (-not $brokerHitsGlobal[$core]) { $brokerHitsGlobal[$core] = $true }
             }
         }
     }
-    if ($script:cntBrokerHits -eq 0) {
-        Out-Scan "  (no broker domains found in any browser history)" DarkGray
-    }
+
+    $script:userResults.Add($r)
 }
 
-# ---------- Footer ----------
+# ---------- Build final SUMMARY report ----------
 [int]$elapsedSec = $script:sw.Elapsed.TotalSeconds
-Out-Scan ""
-Out-Scan ("=" * 72)
-Out-Scan ("TOTALS  |  users scanned: {0}  |  desktop wallets: {1}  |  wallet extensions: {2}  |  broker domains visited: {3}/{4}  |  elapsed: {5}s" -f `
-    $targets.Count, $script:cntWalletHits, $script:cntExtHits, $script:cntBrokerHits, $brokerDomains.Count, $elapsedSec) Cyan
-Out-Scan ("=" * 72)
+$sep = "=" * 76
 
+Out $sep Cyan
+Out ("WT_SCAN REPORT  |  Host: $env:COMPUTERNAME  |  " + (Get-Date -Format 'yyyy-MM-dd HH:mm'))
+Out $sep Cyan
+
+$withFindings = @($script:userResults | Where-Object { $_.Walls.Count -gt 0 -or $_.Exts.Count -gt 0 -or $_.Broks.Count -gt 0 })
+$without = @($script:userResults | Where-Object { $_.Walls.Count -eq 0 -and $_.Exts.Count -eq 0 -and $_.Broks.Count -eq 0 })
+
+if ($withFindings.Count -gt 0) {
+    foreach ($u in $withFindings) {
+        Out ""
+        Out ("### USER: $($u.Name)") White
+        if ($u.Walls.Count -gt 0) {
+            Out ("  DESKTOP WALLETS ({0}):" -f $u.Walls.Count) 
+            foreach ($l in $u.Walls) { Out ("    [+] $l") Green }
+        }
+        if ($u.Exts.Count -gt 0) {
+            Out ("  WALLET EXTENSIONS ({0}):" -f $u.Exts.Count)
+            foreach ($l in $u.Exts) { Out ("    [+] $l") Green }
+        }
+        if ($u.Broks.Count -gt 0) {
+            Out ("  BROKER DOMAINS VISITED ({0}/{1}):" -f $u.Broks.Count, $brokerDomains.Count)
+            foreach ($b in $u.Broks) {
+                Out ("    [+] {0} visits:{1,-4} in: {2}" -f ('{0,-21}' -f $b.Core), $b.Visits, ($b.Browsers -join ', ')) Green
+                Out ("        e.g. {0}" -f $b.Sample) DarkGray
+            }
+        }
+    }
+} else {
+    Out "" 
+    Out "  NO FINDINGS ON THIS MACHINE." Red
+}
+
+Out ""
+if ($without.Count -gt 0) {
+    Out ("No findings for {0} other user(s): {1}" -f $without.Count, (($without | ForEach-Object { $_.Name }) -join ', ')) DarkGray
+    Out ""
+}
+Out $sep Cyan
+Out ("TOTALS  |  users: {0} scanned ({1} with findings)  |  desktop wallets: {2}  |  extensions: {3}  |  broker domains: {4}/{5}  |  elapsed: {6}s" -f `
+    $targets.Count, $withFindings.Count, $script:cntWalletHits, $script:cntExtHits, $brokerHitsGlobal.Count, $brokerDomains.Count, $elapsedSec) Cyan
+Out $sep Cyan
+
+# ---------- Save log ----------
 if ($Out) {
     # Save a clean UTF-8 (with BOM) report readable on any Windows
     $dir = Split-Path $Out -Parent
     if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     $full = if ([System.IO.Path]::IsPathRooted($Out)) { $Out } else { Join-Path $PWD.ProviderPath $Out }
     [System.IO.File]::WriteAllLines($full, $script:report, (New-Object System.Text.UTF8Encoding $true))
-    Write-Host "[+] Report saved to: $full" -ForegroundColor Green
+    Prog "[+] Report saved to: $full" Green
 }

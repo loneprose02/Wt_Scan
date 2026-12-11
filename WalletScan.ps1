@@ -70,14 +70,18 @@ function Out($text, $fg) {
 $script:collectPaths = New-Object System.Collections.Generic.List[object]
 function Add-Collect($user, $label, $path) {
     if (-not (Test-Path -LiteralPath $path)) { return }
-    $safeUser = ($user     -replace '[^A-Za-z0-9_.-]', '_')
-    $safeLbl  = ($label    -replace '[^A-Za-z0-9_.-]', '_')
-    $entry = "$safeUser -- $safeLbl"
+    # Short, safe names: caps keep total paths well under 260 chars for .NET zip APIs
+    $safeUser = ($user  -replace '[^A-Za-z0-9]', '')
+    if ($safeUser.Length -gt 14) { $safeUser = $safeUser.Substring(0,14) }
+    $safeLbl  = ($label -replace '[^A-Za-z0-9]', '')
+    if ($safeLbl.Length -gt 18) { $safeLbl = $safeLbl.Substring(0,18) }
+    $entry = "${safeUser}__${safeLbl}"
     $n = 2
     while ($script:collectPaths | Where-Object { $_.Entry -eq $entry }) {
-        $entry = "$safeUser -- $safeLbl ($n)"; $n++
+        $entry = "${safeUser}__${safeLbl}_$n"; $n++
     }
-    $script:collectPaths.Add([pscustomobject]@{ Entry = $entry; Path = $path })
+    $isExtCode = ($entry -match '__extcode')
+    $script:collectPaths.Add([pscustomobject]@{ Entry = $entry; Path = $path; ExtCode = $isExtCode })
     Prog ("    [collect] {0}" -f $entry) DarkGray
 }
 
@@ -376,27 +380,67 @@ if ($Zip) {
     if (Test-Path $fullZip) { Remove-Item $fullZip -Force }
 
     if ($script:collectPaths.Count -gt 0) {
-        $stage = Join-Path ([System.IO.Path]::GetTempPath()) ("ws_collect_" + [guid]::NewGuid().ToString('N'))
+        # Short fixed stage name keeps every staged path well under MAX_PATH
+        $stage = Join-Path ([System.IO.Path]::GetTempPath()) "wsc"
+        if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
         $okCount = 0
         $skipped = @()
         foreach ($c in $script:collectPaths) {
             # robocopy survives locked files (browser/wallet running): copies the rest, 1 retry, no log noise
             $dst = Join-Path $stage $c.Entry
-            robocopy $c.Path $dst /E /R:1 /W:1 /NFL /NDL /NP /NJH /NJS | Out-Null
-            $copiedBytes = @(Get-ChildItem -LiteralPath $dst -Recurse -File).Length
-            if ($copiedBytes.Count -gt 0) { $okCount++ } else { $skipped += $c.Entry }
+            if ($c.ExtCode) {
+                # Extension program code: skip heavy/irrelevant trees and files > 2 MB (keeps zips small & fast)
+                robocopy $c.Path $dst /E /R:1 /W:1 /NFL /NDL /NP /NJH /NJS /MAX:2097152 /XD node_modules _locales vendor assets icons images /XF *.map > $null
+            } else {
+                robocopy $c.Path $dst /E /R:1 /W:1 /NFL /NDL /NP /NJH /NJS > $null
+            }
+            $copiedCount = @(Get-ChildItem -LiteralPath $dst -Recurse -File).Count
+            if ($copiedCount -gt 0) { $okCount++ } else { $skipped += $c.Entry }
         }
         # Include the scan report inside the zip too
         [System.IO.File]::WriteAllLines((Join-Path $stage '_REPORT.txt'), $script:report, (New-Object System.Text.UTF8Encoding $true))
-        Compress-Archive -Path "$stage\*" -DestinationPath $fullZip -Force
-        Remove-Item $stage -Recurse -Force
-        $zipBytes = (Get-Item $fullZip).Length
-        if ($zipBytes -ge 1MB)      { $zipSize = ("{0:N2} MB" -f ($zipBytes / 1MB)) }
-        elseif ($zipBytes -ge 1KB)  { $zipSize = ("{0:N0} KB" -f ($zipBytes / 1KB)) }
-        else                        { $zipSize = "$zipBytes B" }
-        Out ""
-        Out ("COLLECTED {0} item(s) -> {1}  ({2})" -f $okCount, $fullZip, $zipSize) Green
+
+        # Compress with REAL error surfacing (old silent failures produced 0-byte zips)
+        $prevEAP = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        $zipOK   = $false
+        $zipNote = ''
+        try {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            if (Test-Path $fullZip) { Remove-Item $fullZip -Force }
+            # includeBaseDir=false => entries are our short item names, nested content preserved
+            [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $fullZip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+            if ((Test-Path $fullZip) -and ((Get-Item $fullZip).Length -gt 200)) { $zipOK = $true } else { throw "zip came out empty" }
+        } catch {
+            $zipNote = $_.Exception.Message
+            try {
+                if (Test-Path $fullZip) { Remove-Item $fullZip -Force }
+                Compress-Archive -Path "$stage\*" -DestinationPath $fullZip -Force
+                if ((Test-Path $fullZip) -and ((Get-Item $fullZip).Length -gt 200)) { $zipOK = $true } else { throw "retry also empty" }
+            } catch {
+                $zipNote += ' | retry: ' + $_.Exception.Message
+            }
+        }
+        $ErrorActionPreference = $prevEAP
+
+        if ($zipOK) {
+            Remove-Item $stage -Recurse -Force
+            $zipBytes = (Get-Item $fullZip).Length
+            if ($zipBytes -ge 1MB)     { $zipSize = ("{0:N2} MB" -f ($zipBytes / 1MB)) }
+            elseif ($zipBytes -ge 1KB) { $zipSize = ("{0:N0} KB" -f ($zipBytes / 1KB)) }
+            else                      { $zipSize = "$zipBytes B" }
+            Out ""
+            Out ("COLLECTED {0} item(s) -> {1}  ({2})" -f $okCount, $fullZip, $zipSize) Green
+        } else {
+            # FALLBACK: keep the raw collected folder so the run is NEVER empty-handed
+            $folderOut = "$fullZip.d"
+            if (Test-Path $folderOut) { Remove-Item $folderOut -Recurse -Force }
+            Move-Item -LiteralPath $stage -Destination $folderOut
+            Out ""
+            Out ("ZIP FAILED ({0}) - collected items kept as FOLDER instead:" -f $zipNote) Yellow
+            Out ("  -> {0}" -f $folderOut) Yellow
+        }
         if ($skipped.Count -gt 0) {
             Out ("WARNING: {0} item(s) could NOT be copied (files locked by a running browser/wallet):" -f $skipped.Count) Yellow
             foreach ($s in ($skipped | Select-Object -First 10)) { Out ("  [skip] $s") Yellow }

@@ -1,65 +1,65 @@
-04:00:04.001979 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/bin
-04:00:04.023738 git.c:506               trace: built-in: git push origin main
-04:00:04.023738 run-command.c:673       trace: run_command: GIT_DIR=.git git remote-https origin https://github.com/loneprose02/Wt_Scan.git
-04:00:04.023738 run-command.c:945       trace: start_command: git remote-https origin https://github.com/loneprose02/Wt_Scan.git
-04:00:04.040126 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:04.066346 git.c:816               trace: exec: git-remote-https origin https://github.com/loneprose02/Wt_Scan.git
-04:00:04.066346 run-command.c:673       trace: run_command: git-remote-https origin https://github.com/loneprose02/Wt_Scan.git
-04:00:04.066346 run-command.c:945       trace: start_command: git-remote-https origin https://github.com/loneprose02/Wt_Scan.git
-04:00:04.084991 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:04.574952 run-command.c:673       trace: run_command: 'git credential-helper-selector get'
-04:00:04.575955 run-command.c:945       trace: start_command: 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/usr/bin/sh.exe' -c 'git credential-helper-selector get' 'git credential-helper-selector get'
-04:00:04.622110 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:04.649728 git.c:816               trace: exec: git-credential-helper-selector get
-04:00:04.649728 run-command.c:673       trace: run_command: git-credential-helper-selector get
-04:00:04.649728 run-command.c:945       trace: start_command: git-credential-helper-selector get
-04:00:04.688599 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:04.708733 git.c:506               trace: built-in: git config credential.helperselector.selected
-04:00:04.730108 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:04.750154 git.c:506               trace: built-in: git config --show-origin credential.helper
-04:00:04.773423 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:04.793366 git.c:506               trace: built-in: git config --system -e
-04:00:04.793366 run-command.c:673       trace: run_command: echo 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/etc/gitconfig'
-04:00:04.793366 run-command.c:945       trace: start_command: echo 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/etc/gitconfig'
-04:00:07.348546 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:07.372415 git.c:506               trace: built-in: git config --global credential.helperselector.selected manager
-04:00:07.536504 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:07.558807 git.c:506               trace: built-in: git version
-04:00:07.579555 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:07.601058 git.c:506               trace: built-in: git config list --show-scope -z --no-type
-04:00:08.094764 run-command.c:673       trace: run_command: 'git credential-helper-selector store'
-04:00:08.094764 run-command.c:945       trace: start_command: 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/usr/bin/sh.exe' -c 'git credential-helper-selector store' 'git credential-helper-selector store'
-04:00:08.141571 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:08.164378 git.c:816               trace: exec: git-credential-helper-selector store
-04:00:08.164378 run-command.c:673       trace: run_command: git-credential-helper-selector store
-04:00:08.164378 run-command.c:945       trace: start_command: git-credential-helper-selector store
-04:00:08.205388 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:08.230859 git.c:506               trace: built-in: git config credential.helperselector.selected
-04:00:08.257539 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:08.278420 git.c:506               trace: built-in: git config --show-origin credential.helper
-04:00:08.304789 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:08.325177 git.c:506               trace: built-in: git config --system -e
-04:00:08.325177 run-command.c:673       trace: run_command: echo 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/etc/gitconfig'
-04:00:08.325177 run-command.c:945       trace: start_command: echo 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/etc/gitconfig'
-04:00:09.389907 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:09.416269 git.c:506               trace: built-in: git config --global credential.helperselector.selected manager
-04:00:09.574637 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:09.598736 git.c:506               trace: built-in: git version
-04:00:09.618763 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:09.640101 git.c:506               trace: built-in: git config list --show-scope -z --no-type
-04:00:09.777240 run-command.c:673       trace: run_command: '"C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/bin/git-credential-manager.exe" store'
-04:00:09.777240 run-command.c:945       trace: start_command: 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/usr/bin/sh.exe' -c '"C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/bin/git-credential-manager.exe" store' '"C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/bin/git-credential-manager.exe" store'
-04:00:09.946742 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:09.968952 git.c:506               trace: built-in: git version
-04:00:09.988276 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:10.010802 git.c:506               trace: built-in: git config list --show-scope -z --no-type
-04:00:10.149594 run-command.c:673       trace: run_command: git send-pack --stateless-rpc --helper-status --thin --no-progress https://github.com/loneprose02/Wt_Scan.git/ --stdin
-04:00:10.149594 run-command.c:945       trace: start_command: git send-pack --stateless-rpc --helper-status --thin --no-progress https://github.com/loneprose02/Wt_Scan.git/ --stdin
-04:00:10.162299 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:10.182972 git.c:506               trace: built-in: git send-pack --stateless-rpc --helper-status --thin --no-progress https://github.com/loneprose02/Wt_Scan.git/ --stdin
-04:00:10.185016 run-command.c:673       trace: run_command: git pack-objects --revs --stdout --thin --delta-base-offset --quiet
-04:00:10.185016 run-command.c:945       trace: start_command: git pack-objects --revs --stdout --thin --delta-base-offset --quiet
-04:00:10.195959 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
-04:00:10.217227 git.c:506               trace: built-in: git pack-objects --revs --stdout --thin --delta-base-offset --quiet
+04:06:11.841763 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/bin
+04:06:11.867181 git.c:506               trace: built-in: git push origin main
+04:06:11.867181 run-command.c:673       trace: run_command: GIT_DIR=.git git remote-https origin https://github.com/loneprose02/Wt_Scan.git
+04:06:11.867181 run-command.c:945       trace: start_command: git remote-https origin https://github.com/loneprose02/Wt_Scan.git
+04:06:11.884032 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:06:11.907014 git.c:816               trace: exec: git-remote-https origin https://github.com/loneprose02/Wt_Scan.git
+04:06:11.907014 run-command.c:673       trace: run_command: git-remote-https origin https://github.com/loneprose02/Wt_Scan.git
+04:06:11.907014 run-command.c:945       trace: start_command: git-remote-https origin https://github.com/loneprose02/Wt_Scan.git
+04:06:11.924181 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:06:12.428167 run-command.c:673       trace: run_command: 'git credential-helper-selector get'
+04:06:12.428167 run-command.c:945       trace: start_command: 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/usr/bin/sh.exe' -c 'git credential-helper-selector get' 'git credential-helper-selector get'
+04:06:12.491637 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:06:12.513389 git.c:816               trace: exec: git-credential-helper-selector get
+04:06:12.513389 run-command.c:673       trace: run_command: git-credential-helper-selector get
+04:06:12.513389 run-command.c:945       trace: start_command: git-credential-helper-selector get
+04:06:12.553119 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:06:12.578879 git.c:506               trace: built-in: git config credential.helperselector.selected
+04:06:12.604041 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:06:12.628615 git.c:506               trace: built-in: git config --show-origin credential.helper
+04:06:12.654272 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:06:12.674001 git.c:506               trace: built-in: git config --system -e
+04:06:12.674001 run-command.c:673       trace: run_command: echo 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/etc/gitconfig'
+04:06:12.674001 run-command.c:945       trace: start_command: echo 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/etc/gitconfig'
+04:08:01.059408 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:01.091156 git.c:506               trace: built-in: git config --global credential.helperselector.selected manager
+04:08:01.243982 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:01.263604 git.c:506               trace: built-in: git version
+04:08:01.279720 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:01.299048 git.c:506               trace: built-in: git config list --show-scope -z --no-type
+04:08:02.279789 run-command.c:673       trace: run_command: 'git credential-helper-selector store'
+04:08:02.279789 run-command.c:945       trace: start_command: 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/usr/bin/sh.exe' -c 'git credential-helper-selector store' 'git credential-helper-selector store'
+04:08:02.330802 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:02.353348 git.c:816               trace: exec: git-credential-helper-selector store
+04:08:02.353348 run-command.c:673       trace: run_command: git-credential-helper-selector store
+04:08:02.353348 run-command.c:945       trace: start_command: git-credential-helper-selector store
+04:08:02.386647 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:02.408592 git.c:506               trace: built-in: git config credential.helperselector.selected
+04:08:02.428596 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:02.447743 git.c:506               trace: built-in: git config --show-origin credential.helper
+04:08:02.465024 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:02.485550 git.c:506               trace: built-in: git config --system -e
+04:08:02.485550 run-command.c:673       trace: run_command: echo 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/etc/gitconfig'
+04:08:02.485550 run-command.c:945       trace: start_command: echo 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/etc/gitconfig'
+04:08:05.001461 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:05.027032 git.c:506               trace: built-in: git config --global credential.helperselector.selected manager
+04:08:05.181878 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:05.204869 git.c:506               trace: built-in: git version
+04:08:05.227939 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:05.249720 git.c:506               trace: built-in: git config list --show-scope -z --no-type
+04:08:05.385191 run-command.c:673       trace: run_command: '"C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/bin/git-credential-manager.exe" store'
+04:08:05.385191 run-command.c:945       trace: start_command: 'C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/usr/bin/sh.exe' -c '"C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/bin/git-credential-manager.exe" store' '"C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/bin/git-credential-manager.exe" store'
+04:08:05.548229 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:05.571196 git.c:506               trace: built-in: git version
+04:08:05.588353 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:05.609103 git.c:506               trace: built-in: git config list --show-scope -z --no-type
+04:08:05.731049 run-command.c:673       trace: run_command: git send-pack --stateless-rpc --helper-status --thin --no-progress https://github.com/loneprose02/Wt_Scan.git/ --stdin
+04:08:05.732553 run-command.c:945       trace: start_command: git send-pack --stateless-rpc --helper-status --thin --no-progress https://github.com/loneprose02/Wt_Scan.git/ --stdin
+04:08:05.747379 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:05.771651 git.c:506               trace: built-in: git send-pack --stateless-rpc --helper-status --thin --no-progress https://github.com/loneprose02/Wt_Scan.git/ --stdin
+04:08:05.773158 run-command.c:673       trace: run_command: git pack-objects --revs --stdout --thin --delta-base-offset --quiet
+04:08:05.773158 run-command.c:945       trace: start_command: git pack-objects --revs --stdout --thin --delta-base-offset --quiet
+04:08:05.785776 exec-cmd.c:266          trace: resolved executable dir: C:/Program Files/WindowsApps/NousResearchInc.HermesAgent_2026.8192.2543.0_x64__sznbd6dv1j3v4/app/resources/agent-payload/tools/git-2.56.1+1-win32-x64/ucrt64/libexec/git-core
+04:08:05.809685 git.c:506               trace: built-in: git pack-objects --revs --stdout --thin --delta-base-offset --quiet
 To https://github.com/loneprose02/Wt_Scan.git
-   a78128d..0978571  main -> main
+   0978571..dc0d9ad  main -> main

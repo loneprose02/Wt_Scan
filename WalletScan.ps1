@@ -284,13 +284,13 @@ foreach ($T in $targets) {
                 if (-not $foundHere[$core]) { $foundHere[$core] = @{ Count = 0; Sample = '' } }
                 $foundHere[$core].Count++
                 if ($foundHere[$core].Sample -eq '') {
-                    # Grab a sample URL around the hit (strip binary control bytes from SQLite raw data)
+                    # Grab a sample URL around the hit (URL-safe charset only, so raw SQLite bytes never leak into it)
                     $start = [Math]::Max(0, $m.Index - 250)
                     $chunk = $text.Substring($start, [Math]::Min(500, $text.Length - $start))
-                    if ($chunk -match ('(?<url>https?://[^\s"''<>]{5,200}' + [regex]::Escape($core) + '[^\s"''<>]{0,100})')) {
-                        $foundHere[$core].Sample = ($Matches.url -replace '[\x00-\x1F\x7F]', '')
+                    if ($chunk -match ('(?<url>https?://[A-Za-z0-9._~:/?#%&=;,+\[\]@!$*-]{5,220}' + [regex]::Escape($core) + '[A-Za-z0-9._~:/#%&=;,+@!$*-]{0,120})')) {
+                        $foundHere[$core].Sample = ($Matches.url -replace '[^ -~]', '')
+                        if ($foundHere[$core].Sample.Length -gt 100) { $foundHere[$core].Sample = $foundHere[$core].Sample.Substring(0,100) }
                     }
-                    if ($foundHere[$core].Sample.Length -gt 100) { $foundHere[$core].Sample = $foundHere[$core].Sample.Substring(0,100) }
                 }
             }
         }
@@ -379,17 +379,29 @@ if ($Zip) {
         $stage = Join-Path ([System.IO.Path]::GetTempPath()) ("ws_collect_" + [guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
         $okCount = 0
+        $skipped = @()
         foreach ($c in $script:collectPaths) {
-            Copy-Item -LiteralPath $c.Path -Destination (Join-Path $stage $c.Entry) -Recurse -Force
-            if ($?) { $okCount++ }
+            # robocopy survives locked files (browser/wallet running): copies the rest, 1 retry, no log noise
+            $dst = Join-Path $stage $c.Entry
+            robocopy $c.Path $dst /E /R:1 /W:1 /NFL /NDL /NP /NJH /NJS | Out-Null
+            $copiedBytes = @(Get-ChildItem -LiteralPath $dst -Recurse -File).Length
+            if ($copiedBytes.Count -gt 0) { $okCount++ } else { $skipped += $c.Entry }
         }
         # Include the scan report inside the zip too
         [System.IO.File]::WriteAllLines((Join-Path $stage '_REPORT.txt'), $script:report, (New-Object System.Text.UTF8Encoding $true))
         Compress-Archive -Path "$stage\*" -DestinationPath $fullZip -Force
         Remove-Item $stage -Recurse -Force
-        $zipMB = [math]::Round((Get-Item $fullZip).Length / 1MB, 2)
+        $zipBytes = (Get-Item $fullZip).Length
+        if ($zipBytes -ge 1MB)      { $zipSize = ("{0:N2} MB" -f ($zipBytes / 1MB)) }
+        elseif ($zipBytes -ge 1KB)  { $zipSize = ("{0:N0} KB" -f ($zipBytes / 1KB)) }
+        else                        { $zipSize = "$zipBytes B" }
         Out ""
-        Out ("COLLECTED {0} item(s) -> {1}  ({2} MB)" -f $okCount, $fullZip, $zipMB) Green
+        Out ("COLLECTED {0} item(s) -> {1}  ({2})" -f $okCount, $fullZip, $zipSize) Green
+        if ($skipped.Count -gt 0) {
+            Out ("WARNING: {0} item(s) could NOT be copied (files locked by a running browser/wallet):" -f $skipped.Count) Yellow
+            foreach ($s in ($skipped | Select-Object -First 10)) { Out ("  [skip] $s") Yellow }
+            Out "  Re-run after closing browsers/wallet apps to capture these." Yellow
+        }
     } else {
         Out ""
         Out "NOTHING TO COLLECT - no wallet folders or vaults were found." DarkGray
